@@ -102,7 +102,7 @@
         </div>
 
         <div class="ly-sd-more li-book-form">
-          <s-product-section-service v-model:preferences="preferences"></s-product-section-service>
+          <s-product-section-service ref="liSvc" v-model:preferences="preferences"></s-product-section-service>
           <s-product-section-valuation
             v-if="preferences && preferences.valuation"
             :correspondingBasketItem="corresponding_basket_item"
@@ -388,7 +388,28 @@ export default {
     /* Selldone books a date range and refuses an end that is not after the start: a visit is one day, so the end is
        set to the day after (it can be moved). Selldone's calendar gives local midnight and the cart keeps the UTC day
        of it, so east of UTC the visit was saved one day early: local noon is the same calendar day in UTC. */
+    /* Selldone's service form (it keeps the chosen dates in its own object) */
+    liForm() {
+      const walk = (v) => {
+        if (!v) return null;
+        if (v.component) {
+          const p = v.component.proxy;
+          return p && typeof p.getPreferences === "function" ? p : walk(v.component.subTree);
+        }
+        if (Array.isArray(v.children))
+          for (const c of v.children) {
+            const r = c && typeof c === "object" ? walk(c) : null;
+            if (r) return r;
+          }
+        return null;
+      };
+      return walk(this.$refs.liSvc?.$?.subTree);
+    },
     liFixDates() {
+      /* in the release build this page ends with an empty preferences object of its own, not the form's (the
+         visit was added to the cart with no date): take the form's, so the buy button sends the dates */
+      const own = this.liForm()?.getPreferences?.();
+      if (own && this.preferences !== own) this.preferences = own;
       const p = this.preferences;
       if (!this.isBooking || !p || !Array.isArray(p.dates) || !p.dates[0]) return;
       for (let i = 0; i < p.dates.length; i++) {
