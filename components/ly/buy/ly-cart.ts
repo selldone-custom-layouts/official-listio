@@ -226,16 +226,19 @@ export default {
       if (!this.user && !this.has_guest_payment) m.push({ key: "signin", label: t("bakini.n.co.needSignIn", "signing in") });
       if (!this.user && this.has_guest_payment && !this.nx_email_ok)
         m.push({ key: "email", label: this.guest_email ? t("bakini.n.co.needEmailValid", "a valid email") : t("bakini.n.co.needEmail", "your email") });
-      if (this.has_delivery && !this.isService && !this.nx_phone_ok) m.push({ key: "phone", label: t("bakini.n.co.needPhone", "a phone number") });
-      if (this.has_delivery && !this.isService && !this.nx_is_pickup && !this.nx_has_address)
-        m.push({ key: "address", label: t("bakini.n.co.needAddress", "a delivery address") });
+      /* Listio: a pro comes to the customer's home, so a cart of services needs the phone and the address too */
+      if (this.has_delivery && !this.nx_phone_ok) m.push({ key: "phone", label: t("bakini.n.co.needPhone", "a phone number") });
+      if (this.has_delivery && !this.nx_is_pickup && !this.nx_has_address)
+        m.push({ key: "address", label: this.isService ? t("li.co.needVisitAddress", "the address for the visit") : t("bakini.n.co.needAddress", "a delivery address") });
       if (this.nx_billing_custom && !(this.billing?.address && this.billing?.name)) m.push({ key: "billing", label: t("bakini.n.co.needBilling", "the billing address") });
       return m;
     },
     /* Step pills: Bag (done), Details, Delivery, Payment. */
     nx_steps(this: any) {
       const miss = this.nx_missing.map((x: any) => x.key);
-      const details = miss.some((k: string) => ["signin", "email", "phone"].includes(k)) ? "cur" : "done";
+      /* a cart of services has no Delivery step: its address belongs to Details */
+      const inDetails = this.isService ? ["signin", "email", "phone", "address", "billing"] : ["signin", "email", "phone"];
+      const details = miss.some((k: string) => inDetails.includes(k)) ? "cur" : "done";
       const delivery = miss.some((k: string) => ["address", "billing"].includes(k)) ? (details === "done" ? "cur" : "todo") : details === "done" ? "done" : "todo";
       const payment = details === "done" && delivery === "done" ? "cur" : "todo";
       const steps = [

@@ -225,7 +225,7 @@
                     />
                     <span class="err">{{ t("ly.co.emailHint", "Add an email address") }}</span>
                   </div>
-                  <div v-if="has_delivery && !isService" id="co-f-phone" :class="['fld', 'f-phone', { bad: nx_touched.phone && !nx_phone_ok }]">
+                  <div v-if="has_delivery" id="co-f-phone" :class="['fld', 'f-phone', { bad: nx_touched.phone && !nx_phone_ok }]">
                     <label class="fl" for="co-phone">{{ t("ly.co.phone", "Phone") }}</label>
                     <input id="co-phone" :value="nx_phone" autocomplete="tel" class="inp" dir="ltr" name="phone" type="tel" @blur="nx_save_contact" @input="nx_phone = $event.target.value" />
                     <span class="err">{{ t("ly.co.phoneHint", "Add a phone number") }}</span>
@@ -309,7 +309,7 @@
                       ><small>{{ no_map ? t("ly.co.addAddressP", "The receiver, the street and the city") : t("ly.co.addOnMapP", "Search a street or drop the pin at your door") }}</small></span
                     ><ly-icon name="arrow" />
                   </button>
-                  <p v-if="nx_touched.address" class="err-l"><ly-icon name="info" />{{ t("ly.co.needAddress", "Add a delivery address") }}</p>
+                  <p v-if="nx_touched.address" class="err-l"><ly-icon name="info" />{{ isService ? t("li.co.needVisitAddressL", "Add the address for the visit") : t("ly.co.needAddress", "Add a delivery address") }}</p>
                 </template>
               </div>
             </section>
@@ -322,8 +322,8 @@
                 <div :aria-label="t('ly.co.billingAria', 'Billing address')" class="bills" role="radiogroup">
                   <label class="bill"
                     ><input :checked="!nx_billing_custom" class="rdo" name="ly-bill" type="radio" value="same" @change="nx_set_billing(false)" /><span
-                      ><b>{{ !has_delivery || isService ? t("li.co.noBill", "No billing address") : t("ly.co.same", "Same as delivery") }}</b
-                      ><small>{{ !has_delivery || isService ? t("li.co.noBillP", "The receipt carries your contact details") : nx_is_pickup ? t("ly.co.sameReceiver", "Use the receiver details") : t("ly.co.sameAddress", "Use the delivery address on the receipt") }}</small></span
+                      ><b>{{ !has_delivery ? t("li.co.noBill", "No billing address") : isService ? t("li.co.sameVisit", "Same as the service address") : t("ly.co.same", "Same as delivery") }}</b
+                      ><small>{{ !has_delivery ? t("li.co.noBillP", "The receipt carries your contact details") : isService ? t("li.co.sameVisitP", "Use the service address on the receipt") : nx_is_pickup ? t("ly.co.sameReceiver", "Use the receiver details") : t("ly.co.sameAddress", "Use the delivery address on the receipt") }}</small></span
                     ></label
                   >
                   <label class="bill"
@@ -339,16 +339,17 @@
             </section>
 
             <!-- 5. A note for the bakery (the receiver's note) -->
-            <section v-if="has_delivery && !isService" id="co-note" aria-labelledby="co5" class="co-c">
+            <section v-if="has_delivery" id="co-note" aria-labelledby="co5" class="co-c">
               <ly-numeral :n="(has_delivery && !isService && bill ? 4 : 3) + (has_delivery ? 1 : 0)" />
               <div class="co-b">
                 <h2 id="co5" class="co-h">
-                  {{ t("ly.co.noteFor", "A note for {shop}", { shop: dmShopName }) }} <span class="opt-k">{{ t("ly.co.optional", "(optional)") }}</span>
+                  {{ isService ? t("li.co.jobH", "Describe the job") : t("ly.co.noteFor", "A note for {shop}", { shop: dmShopName }) }} <span class="opt-k">{{ t("ly.co.optional", "(optional)") }}</span>
                 </h2>
+                <p v-if="isService" class="co-p">{{ t("li.co.jobP", "Your pro reads this before the visit.") }}</p>
                 <label class="sr" for="co-n">{{ t("ly.co.note", "Note") }}</label>
                 <textarea
                   id="co-n"
-                  :placeholder="t('ly.co.notePh', 'Ring twice, leave it with the concierge, a message for a gift…')"
+                  :placeholder="isService ? t('li.co.jobPh', 'What needs doing, where in the home, how to get in…') : t('ly.co.notePh', 'Ring twice, leave it with the concierge, a message for a gift…')"
                   :value="nx_note_value"
                   class="inp"
                   name="note"

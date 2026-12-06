@@ -337,6 +337,16 @@ export default {
       deep: true,
       handler(p) {
         if (!this.isBooking || !p || !Array.isArray(p.dates) || !p.dates[0]) return;
+        /* Selldone's calendar gives local midnight and the cart keeps the UTC day of it, so east of UTC the visit was
+           saved one day early (9 Dec chosen, 8 Dec booked). Local noon is the same calendar day in UTC everywhere. */
+        for (let i = 0; i < p.dates.length; i++) {
+          const v = p.dates[i];
+          if (!v || (typeof v === "string" && !v.includes("T"))) continue;
+          const d = new Date(v);
+          if (Number.isNaN(d.getTime()) || (d.getHours() === 12 && !d.getMinutes())) continue;
+          const n = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+          p.dates[i] = typeof v === "string" ? n.toISOString() : n;
+        }
         const a = new Date(p.dates[0]).getTime();
         const b = p.dates[1] ? new Date(p.dates[1]).getTime() : 0;
         if (!Number.isFinite(a) || b > a) return;
