@@ -1,0 +1,29 @@
+{
+  "name": "Listio Local Pros",
+  "shop": "Listio",
+  "kind": "Marketplace · services · booking",
+  "summary": "A home-services marketplace Layout: local professionals as bookable services with photos, prices and a calendar, service categories as photo cards, a three-step how-it-works, and a cart and checkout without delivery. Light and dark.",
+  "live": "https://listio.selldone.shop",
+  "cover": "docs/screenshots/cover.jpg",
+  "screenshots": [
+    "docs/screenshots/desktop-home.jpg",
+    "docs/screenshots/desktop-category.jpg",
+    "docs/screenshots/desktop-product.jpg",
+    "docs/screenshots/desktop-cart.jpg",
+    "docs/screenshots/phone-home.jpg",
+    "docs/screenshots/phone-category.jpg",
+    "docs/screenshots/phone-product.jpg",
+    "docs/screenshots/phone-cart.jpg"
+  ],
+  "tags": [
+    "services",
+    "booking",
+    "marketplace",
+    "home-services",
+    "light",
+    "dark"
+  ],
+  "package": "listio-local-pros",
+  "base": "selldone/storefront",
+  "status": "draft"
+}

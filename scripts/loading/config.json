@@ -1,0 +1,15 @@
+{
+ "name": "Listio",
+ "art": "none",
+ "bg": "#ffffff",
+ "ink": "#1d222b",
+ "muted": "#585e69",
+ "accent": "#1f5af0",
+ "line": "#d7e0f1",
+ "serif": "Space+Grotesk:wght@700",
+ "sans": "Inter:wght@700",
+ "serifCss": "\"Space Grotesk\",system-ui,sans-serif",
+ "sansCss": "\"Inter\",system-ui,sans-serif",
+ "nameWeight": 700,
+ "nameTracking": "-.02em"
+}
