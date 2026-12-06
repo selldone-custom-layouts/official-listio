@@ -21,35 +21,77 @@
   Selldone's own buy section here.
 -->
 <template>
-  <section :aria-label="$product.title" class="pd">
-    <div class="wrap pd-in">
-      <div class="pd-gal">
-        <div class="pd-main">
-          <span v-if="pv.off > 0" ref="off" :aria-label="t('ly.card.offAria', '{off} percent off', { off: pv.off })" class="pc-off"><span dir="ltr">−{{ pv.off }}%</span></span>
-          <img v-if="photo" :key="photo.src" :alt="photo.alt" :src="photo.src" decoding="async" height="640" loading="eager" width="640" />
-        </div>
-        <ul v-if="photos.length > 1" :aria-label="t('ly.pd.photos', 'Photos')" class="pd-th">
-          <li v-for="(ph, i) in photos" :key="ph.src">
-            <button
-              :aria-label="t('ly.pd.photoN', 'Photo {n} of {total}', { n: i + 1, total: photos.length })"
-              :aria-pressed="i === at ? 'true' : 'false'"
-              class="pd-t"
-              type="button"
-              @click="at = i"
-            >
-              <img :src="ph.thumb" alt="" loading="lazy" />
-            </button>
-          </li>
+  <section :aria-label="$product.title" class="pd li-pd">
+    <div class="wrap li-pd-in">
+      <div class="li-pd-main">
+        <!-- who: the portrait, the name, the pro's own line and facts -->
+        <header class="li-box li-pd-head">
+          <div class="li-pd-av">
+            <img v-if="photos[0]" :alt="$product.title" :src="photos[0].src" decoding="async" height="240" loading="eager" width="240" />
+          </div>
+          <div class="li-pd-id">
+            <router-link v-if="cat" :to="catTo(cat)" class="li-pd-cat"><bdi>{{ catName }}</bdi></router-link>
+            <h1 class="pd-h li-pd-h">{{ $product.title }}</h1>
+            <p v-if="proLine" class="li-pd-line"><bdi>{{ proLine }}</bdi></p>
+            <ul v-if="proFacts.length" class="li-pd-facts">
+              <li v-for="f in proFacts" :key="f[0]"><span>{{ f[0] }}</span><b><bdi>{{ f[1] }}</bdi></b></li>
+            </ul>
+            <a v-if="rated" class="pd-rv li-pd-rv" href="#tabs" @click.prevent="goReviews">{{ reviewsWord }}</a>
+          </div>
+        </header>
+
+        <!-- the pro's own words (the marketplace vendor's text) -->
+        <section v-if="vendorText" class="li-box li-pd-about">
+          <h2 class="li-pd-t">{{ t("li.pd.about", "About") }}</h2>
+          <p data-shop-text><bdi>{{ vendorText }}</bdi></p>
+        </section>
+
+        <!-- work photos: the product's other photos -->
+        <ul v-if="photos.length > 1" :aria-label="t('ly.pd.photos', 'Photos')" :class="['li-pd-work', 'n' + Math.min(photos.length - 1, 4)]">
+          <li v-for="ph in photos.slice(1, 5)" :key="ph.src"><img :alt="ph.alt" :src="ph.src" decoding="async" loading="lazy" /></li>
         </ul>
+
+        <!-- services and prices: the product's options, one row each -->
+        <section v-if="tiles.length" class="li-box li-pd-svc">
+          <h2 id="li-svc-h" class="li-pd-t">{{ t("li.pd.services", "Services and prices") }}</h2>
+          <div aria-labelledby="li-svc-h" class="li-svc-g" role="radiogroup">
+            <button
+              v-for="tl in tiles"
+              :key="tl.v.id"
+              :aria-checked="current_variant && current_variant.id === tl.v.id ? 'true' : 'false'"
+              :class="['li-svc', { '-out': !(tl.v.quantity > 0) }]"
+              role="radio"
+              type="button"
+              @click="current_variant = tl.v"
+            >
+              <span class="li-svc-n"><bdi>{{ tl.label }}</bdi></span>
+              <span v-if="tl.price !== null" class="li-svc-p money">{{ money(tl.price) }}</span>
+              <span aria-hidden="true" class="li-svc-b">{{ current_variant && current_variant.id === tl.v.id ? t("li.pd.selected", "Selected") : t("li.pd.select", "Select") }}</span>
+            </button>
+          </div>
+        </section>
+        <div v-else-if="product_variants.length" class="li-box opts ly-sd-variants">
+          <s-product-section-variants
+            v-model:current-variant="current_variant"
+            v-model:filter="filter"
+            v-model:selection-values="selection_values"
+          ></s-product-section-variants>
+        </div>
+
+        <slot />
       </div>
 
-      <div class="pd-buy">
-        <router-link v-if="cat" :to="catTo(cat)" class="eyebrow pd-cat"><bdi>{{ catName }}</bdi></router-link>
-        <h1 class="pd-h">{{ $product.title }}</h1>
-        <p class="pd-u">
-          {{ t("ly.card.per", "Per {unit}", { unit }) }} ·
-          <a class="pd-rv" href="#tabs" @click.prevent="goReviews">{{ reviewsWord }}</a>
-        </p>
+      <!-- reserve: the chosen service, the calendar, the price, the button -->
+      <aside id="book" :aria-label="t('li.pd.bookAria', 'Book this pro')" class="li-box li-pd-book pd-buy">
+        <div class="li-book-hd">
+          <h2 class="li-pd-t">{{ isBooking ? t("li.pd.reserve", "Reserve a date") : t("li.pd.order", "Book this service") }}</h2>
+          <p v-if="isBooking" class="li-book-sub">{{ t("li.pd.reserveSub", "Choose the day of the visit on the calendar.") }}</p>
+        </div>
+
+        <div v-if="currentLabel" class="li-book-sel">
+          <span>{{ t("li.card.service", "Service") }}</span>
+          <b><bdi>{{ currentLabel }}</bdi></b>
+        </div>
 
         <div v-if="isSubscription" class="opts ly-sd-sub">
           <s-subscription-price-select
@@ -59,53 +101,8 @@
             return-object
           ></s-subscription-price-select>
         </div>
-        <template v-else>
-          <div class="pd-price">
-            <span class="now money">{{ money(pv.now) }}</span><s v-if="pv.was" class="was money">{{ money(pv.was) }}</s
-            ><span v-if="pv.save > 0" class="save">{{ t("ly.pd.save", "Save {amount} · {off}%", { amount: money(pv.save), off: pv.off }) }}</span>
-          </div>
-          <p v-if="dealEndsAt" class="pd-stock ly-pd-deal"><ly-icon name="clock" />{{ t("ly.pd.dealEnds", "Deal ends in") }}{{ " " }}<bakini-deal-clock :end="dealEndsAt" mode="bare" /></p>
-        </template>
-        <s-product-section-tax></s-product-section-tax>
 
-        <p :class="['pd-stock', { low: stock > 0 && stock <= 5, out: stock <= 0 }]">
-          <span aria-hidden="true" class="dot"></span
-          ><template v-if="stock <= 0">{{ t("ly.pd.soldOut", "Sold out") }}</template
-          ><template v-else-if="stock <= 5">{{ t("ly.card.onlyLeftCap", "Only {n} left", { n: stock }) }}</template
-          ><template v-else>{{ stockLine }}</template>
-        </p>
-        <p v-if="!has_original_warranty" class="pd-u">{{ $t("product_info.fake") }}</p>
-
-        <!-- Options: only for a product that really has them. -->
-        <div v-if="tiles.length" class="opts">
-          <p class="opts-l">
-            {{ dimWord }}<span v-if="currentLabel" class="opts-v">{{ currentLabel }}</span>
-          </p>
-          <div :aria-label="dimWord" class="opts-g" role="radiogroup">
-            <button
-              v-for="tl in tiles"
-              :key="tl.v.id"
-              :aria-checked="current_variant && current_variant.id === tl.v.id ? 'true' : 'false'"
-              :class="['opt', { '-out': !(tl.v.quantity > 0) }]"
-              role="radio"
-              type="button"
-              @click="current_variant = tl.v"
-            >
-              <span class="opt-ph"><img v-if="tl.img" :src="tl.img" alt="" loading="lazy" /><i v-else-if="tl.swatch" :style="{ background: tl.swatch }" aria-hidden="true" class="ly-opt-sw"></i></span>
-              <span class="opt-n">{{ tl.label }}</span>
-              <small v-if="tl.price !== null" class="opt-p money">{{ money(tl.price) }}</small>
-            </button>
-          </div>
-        </div>
-        <div v-else-if="product_variants.length" class="opts ly-sd-variants">
-          <s-product-section-variants
-            v-model:current-variant="current_variant"
-            v-model:filter="filter"
-            v-model:selection-values="selection_values"
-          ></s-product-section-variants>
-        </div>
-
-        <div class="ly-sd-more">
+        <div class="ly-sd-more li-book-form">
           <s-product-section-service v-model:preferences="preferences"></s-product-section-service>
           <s-product-section-valuation
             v-if="preferences && preferences.valuation"
@@ -122,7 +119,20 @@
           ></s-product-section-extra-pricings>
         </div>
 
-        <div id="pd-acts" ref="add" class="pd-acts">
+        <div v-if="!isSubscription" class="li-book-sum">
+          <div v-if="currentLabel" class="li-book-row"><span><bdi>{{ currentLabel }}</bdi></span><span class="money">{{ money(pv.now) }}</span></div>
+          <div class="li-book-row -total">
+            <span>{{ t("ly.card.per", "Per {unit}", { unit }) }}</span>
+            <span class="pd-price"><s v-if="pv.was" class="was money">{{ money(pv.was) }}</s><span class="now money">{{ money(pv.now) }}</span></span>
+          </div>
+          <p v-if="dealEndsAt" class="pd-stock ly-pd-deal"><ly-icon name="clock" />{{ t("ly.pd.dealEnds", "Deal ends in") }}{{ " " }}<bakini-deal-clock :end="dealEndsAt" mode="bare" /></p>
+        </div>
+        <s-product-section-tax></s-product-section-tax>
+
+        <p v-if="stock <= 0" class="pd-stock out"><span aria-hidden="true" class="dot"></span>{{ t("li.pd.unavailable", "Not available to book right now") }}</p>
+        <p v-else-if="!isService && stock <= 5" class="pd-stock low"><span aria-hidden="true" class="dot"></span>{{ t("ly.card.onlyLeftCap", "Only {n} left", { n: stock }) }}</p>
+
+        <div id="pd-acts" ref="add" class="pd-acts li-book-acts">
           <div class="pd-add">
             <ly-pd-add v-if="simple" :needs-choice="needsChoice" :product="$product" :variant="current_variant" />
             <s-product-section-buy-button
@@ -130,7 +140,7 @@
               ref="buy_section"
               :can-buy="canBuy"
               :current-variant="current_variant"
-              :hss-sticky-but-button="hssStickyButButton"
+              :hss-sticky-but-button="false"
               :preferences="preferences"
               :quick-buy-mode="quickBuyMode"
               :selected-subscription-price="selected_subscription_price"
@@ -138,13 +148,11 @@
               class="ly-sd-buy"
             ></s-product-section-buy-button>
           </div>
-          <button class="btn soft cmpb" type="button" @click="compareNow"><ly-icon name="compare" />{{ t("ly.pd.compare", "Compare") }}</button>
         </div>
 
-        <ul v-if="lines.length" class="ils">
-          <ly-ic-line v-for="l in lines" :key="l.key" :icon="l.icon" :text="l.line" :title="l.title" />
-        </ul>
-      </div>
+        <p v-if="payLine" class="li-book-note"><ly-icon name="cash" />{{ payLine }}</p>
+        <p v-if="vendorName && vendorName !== $product.title" class="li-book-note"><ly-icon name="user" />{{ t("li.pd.soldBy", "Provided by {name}", { name: vendorName }) }}</p>
+      </aside>
     </div>
 
     <!-- The phone's buy bar, once the Add box has scrolled away. -->
@@ -161,7 +169,7 @@
             >
             <div class="bb-a">
               <ly-pd-add v-if="simple" :needs-choice="needsChoice" :product="$product" :variant="current_variant" />
-              <button v-else class="btn sm" type="button" @click="toAdd">{{ t("ly.add.add", "Add to bag") }}</button>
+              <button v-else class="btn sm" type="button" @click="toAdd">{{ isBooking ? t("li.pd.reserveBtn", "Reserve") : t("ly.add.add", "Add to bag") }}</button>
             </div>
           </div>
         </div>
@@ -176,7 +184,8 @@ import BakiniDealClock from "../../bakini/BakiniDealClock.vue";
 import LyIcon from "../LyIcon.vue";
 import LyIcLine from "../ui/LyIcLine.vue";
 import LyPdAdd from "./LyPdAdd.vue";
-import { catOf, catTitle, catTo, ly, money, priceView, unitOf } from "../ly";
+import { catOf, catTitle, catTo, ly, money, payName, priceView, shopFacts, unitOf } from "../ly";
+import { lineOf, specOf } from "../li/li";
 import { deliveryLines, galleryOf, isEnglish, plural } from "./pd";
 import { colourName, dealEnd, moneyOf, swatchBg, variantDimension } from "../../bakini/bakini";
 import { currentCurrency } from "../../region-switcher/region";
@@ -235,6 +244,43 @@ export default {
     },
     lines() {
       return deliveryLines(this.shop || this.$shop);
+    },
+    /* ── Listio: the pro's page ── */
+    isBooking() {
+      return this.isService && this.$product?.outputs?.type === "BOOKING";
+    },
+    rated() {
+      return Number(this.$product.rate_count) > 0;
+    },
+    /* the pro's own line, with the business name when the shop gives one */
+    proLine() {
+      return [String(this.$product.brand || "").trim(), lineOf(this.$product)].filter(Boolean).join(" · ");
+    },
+    /* a few facts in the shop's own spec words (each only when the product has it) */
+    proFacts() {
+      const p = this.$product;
+      return [
+        [t("li.pd.fExperience", "Experience"), specOf(p, "Experience")],
+        [t("li.pd.fArea", "Service area"), specOf(p, "Service area")],
+        [t("li.pd.fHours", "Working hours"), specOf(p, "Working hours")],
+      ].filter((x) => x[1]);
+    },
+    /* the marketplace vendor behind the chosen offer (Selldone picks the first offer of the chosen option:
+       SProductOverview.assignVendor; a pro has exactly one), and the vendor's own description */
+    vendorOf() {
+      const offers = this.$product?.vendor_products || [];
+      return this.selected_vendor_product?.vendor || (offers.length && new Set(offers.map((o) => o.vendor_id)).size === 1 ? offers[0].vendor : null) || null;
+    },
+    vendorName() {
+      return String(this.vendorOf?.name || "").trim();
+    },
+    vendorText() {
+      return String(this.vendorOf?.description || "").trim();
+    },
+    /* the way to pay, in the Layout's words (no delivery lines on a service) */
+    payLine() {
+      const f = shopFacts(this.shop || this.$shop);
+      return f.ready && f.gateway ? payName(f.gateway) : "";
     },
     enabledVariants() {
       return this.product_variants.filter((v) => v.enable !== false && v.enable !== 0);

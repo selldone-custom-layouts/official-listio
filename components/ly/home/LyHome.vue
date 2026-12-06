@@ -26,6 +26,13 @@ import SelectionSection from "./sections/SelectionSection.vue";
 import PhotoBand from "./sections/PhotoBand.vue";
 import MarqueeSection from "./sections/MarqueeSection.vue";
 import JournalSection from "./sections/JournalSection.vue";
+import LiHero from "./sections/li/LiHero.vue";
+import LiNeeds from "./sections/li/LiNeeds.vue";
+import LiFeatured from "./sections/li/LiFeatured.vue";
+import LiHow from "./sections/li/LiHow.vue";
+import LiWeek from "./sections/li/LiWeek.vue";
+import LiSpotlight from "./sections/li/LiSpotlight.vue";
+import LiTrust from "./sections/li/LiTrust.vue";
 
 /* section id (sections.json) -> its component; the variant is a prop the component draws */
 const REGISTRY = {
@@ -40,6 +47,13 @@ const REGISTRY = {
   photoband: PhotoBand,
   marquee: MarqueeSection,
   journal: JournalSection,
+  "li-hero": LiHero,
+  "li-needs": LiNeeds,
+  "li-featured": LiFeatured,
+  "li-how": LiHow,
+  "li-week": LiWeek,
+  "li-spotlight": LiSpotlight,
+  "li-trust": LiTrust,
 };
 
 export default {

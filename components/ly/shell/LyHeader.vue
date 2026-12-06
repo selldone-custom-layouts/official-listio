@@ -26,33 +26,6 @@
   <div v-if="!$store.getters.getIsNative" class="ly ly-hdrwrap">
     <a class="skip" href="#main" @click.prevent="skip">{{ t("ly.hdr.skip", "Skip to content") }}</a>
 
-    <div class="topbar">
-      <div class="wrap tb-in">
-        <ul v-if="facts.ready" :aria-label="t('ly.hdr.facts', 'Shop facts')" class="tb-l">
-          <li v-if="openLine">{{ openLine }}</li>
-          <li v-if="payWord">{{ payWord }}</li>
-          <li v-if="facts.pickup && street">{{ t("ly.hdr.pickupAt", "Pickup at {street}", { street }) }}</li>
-        </ul>
-        <ul :aria-label="t('ly.hdr.contact', 'Contact')" class="tb-r">
-          <li v-if="regionOn" class="tb-rg">
-            <button
-              :key="regionKey"
-              :aria-expanded="is('rgp') ? 'true' : 'false'"
-              :aria-label="t('ly.hdr.regionAria', 'Language and currency: {value}', { value: regionShort })"
-              aria-controls="rgp"
-              class="rg-pill rs-pick__btn"
-              type="button"
-              @click="toggle('rgp', $event)"
-            >
-              <ly-icon name="globe" /><span dir="ltr">{{ regionShort }}</span><ly-icon cls="chev" name="down" />
-            </button>
-          </li>
-          <li v-if="facts.ready && facts.phone" class="tb-tel"><a :href="tel" dir="ltr">{{ facts.phone }}</a></li>
-          <li v-if="facts.ready && facts.email" class="tb-mail"><a :href="'mailto:' + facts.email">{{ facts.email }}</a></li>
-        </ul>
-      </div>
-    </div>
-
     <header id="hdr" class="hdr">
       <div class="wrap hdr-in">
         <button
@@ -65,6 +38,8 @@
         >
           <ly-icon name="menu" />
         </button>
+
+        <ly-logo />
 
         <nav :aria-label="t('ly.hdr.main', 'Main')" class="nav">
           <ul>
@@ -85,7 +60,7 @@
                     </router-link>
                   </li>
                 </ul>
-                <router-link :to="dealsTo" class="dd-all">{{ dealsLine }}<ly-icon name="right" /></router-link>
+                <router-link :to="allTo" class="dd-all">{{ t("li.hdr.allPros", "See every pro") }}<ly-icon name="right" /></router-link>
                 </div>
                 <router-link v-if="feature" :to="catTo(feature)" class="dd-feat">
                   <span class="dd-fph"><img :src="featurePhoto" alt="" loading="lazy" /></span>
@@ -95,10 +70,10 @@
               </div>
             </li>
             <li>
-              <router-link :aria-current="onDeals ? 'page' : undefined" :to="dealsTo" class="nav-a">{{ t("ly.hdr.deals", "Deals") }}</router-link>
+              <router-link :to="allTo" class="nav-a">{{ t("li.hdr.find", "Find a pro") }}</router-link>
             </li>
             <li>
-              <router-link :aria-current="onJournal ? 'page' : undefined" :to="blogTo" class="nav-a">{{ t("ly.hdr.journal", "Journal") }}</router-link>
+              <router-link :to="bookingsTo" class="nav-a">{{ t("li.hdr.bookings", "My bookings") }}</router-link>
             </li>
             <li>
               <router-link :to="aboutTo" class="nav-a">{{ t("ly.hdr.about", "About") }}</router-link>
@@ -109,11 +84,21 @@
           </ul>
         </nav>
 
-        <ly-logo />
-
         <div class="tools">
           <button :aria-expanded="is('srch') ? 'true' : 'false'" :aria-label="t('ly.hdr.search', 'Search')" aria-controls="srch" class="ibtn" type="button" @click="toggle('srch', $event)">
             <ly-icon name="search" />
+          </button>
+          <button
+            v-if="regionOn"
+            :key="regionKey"
+            :aria-expanded="is('rgp') ? 'true' : 'false'"
+            :aria-label="t('ly.hdr.regionAria', 'Language and currency: {value}', { value: regionShort })"
+            aria-controls="rgp"
+            class="rg-pill rs-pick__btn li-rg"
+            type="button"
+            @click="toggle('rgp', $event)"
+          >
+            <ly-icon name="globe" /><span dir="ltr">{{ regionShort }}</span><ly-icon cls="chev" name="down" />
           </button>
           <router-link :aria-label="t('ly.hdr.account', 'Account')" :to="accountTo" class="ibtn acct"><ly-icon name="user" /></router-link>
           <button
@@ -126,7 +111,7 @@
           >
             <ly-icon name="bag" /><span v-if="units" class="count">{{ units > 99 ? "99+" : units }}</span>
           </button>
-          <a :href="orderHref" class="btn sm alt order" @click.prevent="orderNow">{{ t("ly.hdr.orderNow", "Order now") }}</a>
+          <router-link :to="allTo" class="btn sm alt order">{{ t("ly.hdr.orderNow", "Order now") }}</router-link>
         </div>
       </div>
 
@@ -207,10 +192,10 @@
           </ul>
           <ul class="pn-list plain">
             <li>
-              <router-link :to="dealsTo"><span>{{ t("ly.hdr.deals", "Deals") }}</span><ly-icon cls="chev" name="right" /></router-link>
+              <router-link :to="allTo"><span>{{ t("li.hdr.find", "Find a pro") }}</span><ly-icon cls="chev" name="right" /></router-link>
             </li>
             <li>
-              <router-link :to="blogTo"><span>{{ t("ly.hdr.journal", "Journal") }}</span><ly-icon cls="chev" name="right" /></router-link>
+              <router-link :to="bookingsTo"><span>{{ t("li.hdr.bookings", "My bookings") }}</span><ly-icon cls="chev" name="right" /></router-link>
             </li>
             <li>
               <router-link :to="aboutTo"><span>{{ t("ly.hdr.about", "About") }}</span><ly-icon cls="chev" name="right" /></router-link>
@@ -463,6 +448,14 @@ export default {
     },
     blogTo() {
       return journalRoute();
+    },
+    /* every professional (the listing; the bare shop page is the home) */
+    allTo() {
+      return catalogueRoute({ sort: "most_sales" });
+    },
+    /* the visitor's service orders (Selldone's own list; a guest is asked to sign in there) */
+    bookingsTo() {
+      return { name: this.r.HISTORY_ORDERS_SERVICE };
     },
     aboutTo() {
       return { name: this.r.SHOP_PROFILE_PAGE_ABOUT_US };

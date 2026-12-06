@@ -31,8 +31,8 @@
       </div>
 
       <div id="tp-desc" :hidden="cur !== 'desc'" aria-labelledby="tb-desc" class="tp" role="tabpanel">
-        <div :class="['pd-desc', { 'ly-solo': !pros.length }]">
-          <div class="pd-lead">
+        <div v-if="lead.length || pros.length" :class="['pd-desc', { 'ly-solo': !pros.length }]">
+          <div v-if="lead.length" class="pd-lead">
             <p v-for="(l, i) in lead" :key="i">{{ l }}</p>
           </div>
           <template v-if="pros.length">
@@ -143,6 +143,11 @@ export default {
       const pairing = specValue(p, "Suggested Pairing");
       const unit = unitOf(p).toLowerCase();
       const off = percentOff(this.$store.getters.getShop, p);
+      /* a service is not "sold as one visit": only its saving is said */
+      if (p.type === "SERVICE") {
+        if (off > 0) out.push(t("ly.pd.offIn", "{off}% off, already in the price.", { off }));
+        return out;
+      }
       const sold = pairing ? t("ly.pd.soldPair", "Sold as one {unit}, and good with {pairing}.", { unit, pairing: pairing.toLowerCase() }) : t("ly.pd.sold", "Sold as one {unit}.", { unit });
       out.push(off > 0 ? `${sold} ${t("ly.pd.offIn", "{off}% off, already in the price.", { off })}` : sold);
       return out;

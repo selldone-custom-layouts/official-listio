@@ -163,33 +163,38 @@ export const SKIN = {
   },
   "home": [
     {
-      "section": "hero",
-      "variant": "split",
+      "section": "li-hero",
+      "variant": "search",
       "band": false
     },
     {
-      "section": "collections",
+      "section": "li-needs",
       "variant": "cards",
       "band": false
     },
     {
-      "section": "how",
-      "variant": "photo",
+      "section": "li-featured",
+      "variant": "people",
       "band": true
     },
     {
-      "section": "gallery",
-      "variant": "mosaic",
+      "section": "li-how",
+      "variant": "steps",
       "band": false
     },
     {
-      "section": "selection",
+      "section": "li-week",
       "variant": "rows",
       "band": true
     },
     {
-      "section": "photoband",
-      "variant": "full",
+      "section": "li-spotlight",
+      "variant": "dark",
+      "band": false
+    },
+    {
+      "section": "li-trust",
+      "variant": "row",
       "band": false
     }
   ],

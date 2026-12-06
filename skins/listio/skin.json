@@ -119,30 +119,34 @@
   },
   "home": [
     {
-      "section": "hero",
-      "variant": "split"
+      "section": "li-hero",
+      "variant": "search"
     },
     {
-      "section": "collections",
+      "section": "li-needs",
       "variant": "cards"
     },
     {
-      "section": "how",
-      "variant": "photo",
+      "section": "li-featured",
+      "variant": "people",
       "band": true
     },
     {
-      "section": "gallery",
-      "variant": "mosaic"
+      "section": "li-how",
+      "variant": "steps"
     },
     {
-      "section": "selection",
+      "section": "li-week",
       "variant": "rows",
       "band": true
     },
     {
-      "section": "photoband",
-      "variant": "full"
+      "section": "li-spotlight",
+      "variant": "dark"
+    },
+    {
+      "section": "li-trust",
+      "variant": "row"
     }
   ],
   "photos": {

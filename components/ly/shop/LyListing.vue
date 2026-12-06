@@ -176,11 +176,11 @@
                   </div>
                 </div>
                 <p :class="['upd', { on: busy }]" aria-live="polite"><span aria-hidden="true" class="spin"></span>{{ t("ly.ls.updating", "Updating results…") }}</p>
-                <div v-if="!ready" class="grid">
-                  <div v-for="i in 10" :key="i" aria-hidden="true" class="pc ly-skel"><div class="pc-plate"></div><div class="pc-tx"><span class="sk-l"></span><span class="sk-l s"></span></div></div>
+                <div v-if="!ready" class="li-pros">
+                  <div v-for="i in 6" :key="i" aria-hidden="true" class="li-pro li-skel"><span class="li-sk-ph"></span><span class="li-sk-l"></span><span class="li-sk-l -s"></span></div>
                 </div>
-                <div v-else ref="grid" :class="['grid', { dim: busy }]" :data-n="shown.length" :style="fitStyle">
-                  <ly-card v-for="(p, i) in shown" :key="p.id + ':' + drawn" :cls="animate ? 'fu' : ''" :delay="animate ? Math.min(i, 12) * 25 : null" :no-cat="kind === 'category'" :product="p" />
+                <div v-else ref="grid" :class="['li-pros', { dim: busy }]" :data-n="shown.length">
+                  <li-pro-card v-for="p in shown" :key="p.id + ':' + drawn" :no-cat="kind === 'category'" :product="p" />
                 </div>
                 <ly-empty v-if="ready && !shown.length" :text="t('ly.ls.noneP', 'Widen the price range or clear a filter to see more of the collection.')" :title="t('ly.ls.noneT', 'No pastries match these filters')" icon="search">
                   <template #acts>
@@ -207,8 +207,6 @@
       </div>
     </section>
 
-    <!-- A collection ends with the strip: the courier, the collection's photo, pickup. -->
-    <ly-strip v-if="kind === 'category' && cat" :cat="cat" />
   </div>
 </template>
 
@@ -216,8 +214,7 @@
 import LyIcon from "../LyIcon.vue";
 import LyPt from "../ui/LyPt.vue";
 import LyEmpty from "../ui/LyEmpty.vue";
-import LyCard from "../ui/LyCard.vue";
-import LyStrip from "./LyStrip.vue";
+import LiProCard from "../li/LiProCard.vue";
 import { bySells, catOf, catTitle, catTo, closeLayer, ly, fmtDate, inCat, layer, loadDm, money, priceView, productImage, productTo, specGroups, specValue, toggleLayer } from "../ly";
 import { percentOff } from "../../kalio/kalio-catalog";
 import { journalPage, postRoute } from "../../kalio/pages/kalio-journal";
@@ -234,7 +231,7 @@ const LONG = 30;
 
 export default {
   name: "LyListing",
-  components: { LyIcon, LyPt, LyEmpty, LyCard, LyStrip },
+  components: { LyIcon, LyPt, LyEmpty, LiProCard },
   props: {
     categoryName: { type: String, default: null },
     search: { type: String, default: "" },

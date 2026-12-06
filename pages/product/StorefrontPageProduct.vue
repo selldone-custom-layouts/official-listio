@@ -24,11 +24,13 @@
     of product (offers, includes, files, membership, a product landing page)
     follow when the product has them.
   -->
-  <div class="ly ly-pdp s--product">
+  <div class="ly ly-pdp ly-pd s--product">
     <slot name="header" :center="true"></slot>
     <ly-pt :crumbs="crumbs" :label="t('ly.pt.crumbs', 'Breadcrumb')" cls="slim" />
 
-    <ly-product-overview v-if="product" :key="product.id" can-buy show-cover @reviews="$refs.tabs?.open('rev')" />
+    <ly-product-overview v-if="product" :key="product.id" can-buy show-cover @reviews="$refs.tabs?.open('rev')">
+      <ly-product-tabs ref="tabs" :product="product" />
+    </ly-product-overview>
     <section v-else aria-hidden="true" class="pd ly-pd-skel">
       <div class="wrap pd-in">
         <div class="pd-gal"><div class="pd-main"></div></div>
@@ -37,8 +39,6 @@
     </section>
 
     <template v-if="product">
-      <ly-product-tabs ref="tabs" :product="product" />
-      <ly-together :product="product" :variant="current_variant" />
 
       <div class="wrap ly-pd-sd">
         <s-product-offers class="s--product-section"></s-product-offers>
@@ -50,12 +50,12 @@
 
       <section v-if="more.length" aria-labelledby="more-h" class="sec-s more">
         <div class="wrap">
-          <header class="sec-hd sm">
-            <p class="eyebrow">{{ t("ly.pd.moreEyebrow", "From the same counter") }}</p>
-            <h2 id="more-h" class="h2">{{ t("ly.pd.moreH", "More {name}", { name: catTitle(cat) }) }}</h2>
+          <header class="li-hd li-more-hd">
+            <h2 id="more-h" class="li-h2">{{ t("li.pd.moreH", "More {name} pros", { name: catTitle(cat) }) }}</h2>
+            <router-link v-if="cat" :to="catTo(cat)" class="li-more">{{ t("li.pd.seeCat", "See all") }}</router-link>
           </header>
-          <div class="grid six">
-            <ly-card v-for="p in more" :key="p.id" :product="p" no-cat />
+          <div class="li-week-g">
+            <li-pro-card v-for="p in more" :key="p.id" :product="p" compact no-cat />
           </div>
         </div>
       </section>
@@ -66,10 +66,9 @@
 <script lang="ts">
 import NotificationService from "@selldone/components-vue/plugins/notification/NotificationService.ts";
 import LyPt from "../../components/ly/ui/LyPt.vue";
-import LyCard from "../../components/ly/ui/LyCard.vue";
+import LiProCard from "../../components/ly/li/LiProCard.vue";
 import LyProductOverview from "../../components/ly/product/LyProductOverview.vue";
 import LyProductTabs from "../../components/ly/product/LyProductTabs.vue";
-import LyTogether from "../../components/ly/product/LyTogether.vue";
 import { bySells, catOf, catTitle, catTo, ly, loadDm } from "../../components/ly/ly";
 import { rememberViewed } from "../../components/bakini/bakini";
 import { t } from "../../components/kalio/i18n/kalio-i18n";
@@ -93,10 +92,9 @@ export default {
   props: {},
   components: {
     LyPt,
-    LyCard,
+    LiProCard,
     LyProductOverview,
     LyProductTabs,
-    LyTogether,
     SProductLanding,
     SProductAdminButton,
     SProductOffers,
@@ -139,7 +137,7 @@ export default {
     more() {
       if (!this.product) return [];
       const l = bySells(this.ly.products.filter((p) => p.category_id === this.product.category_id && p.id !== this.product.id));
-      const n = l.length >= 6 ? 6 : l.length >= 3 ? 3 : l.length >= 2 ? 2 : 0;
+      const n = l.length >= 3 ? 3 : l.length >= 2 ? 2 : 0;
       return l.slice(0, n);
     },
   },

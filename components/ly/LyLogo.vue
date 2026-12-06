@@ -7,7 +7,8 @@
 -->
 <template>
   <component :is="to ? 'router-link' : 'span'" :aria-label="label" :class="['wm', 'ly-wm', size]" :to="to">
-    <span aria-hidden="true" class="wm-name">{{ word }}<i v-if="dot" class="wm-dot"></i></span><span v-if="sub" aria-hidden="true" class="wm-sub">{{ sub }}</span>
+    <span aria-hidden="true" class="li-mark"><svg fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewBox="0 0 24 24" width="20"><path d="M3 11.5 12 4l9 7.5" /><path d="M6 10v10h12V10" /><path d="m9.5 15 2 2 3.5-4" /></svg></span
+    ><span aria-hidden="true" class="wm-name">{{ word }}<i v-if="dot" class="wm-dot"></i></span><span v-if="sub" aria-hidden="true" class="wm-sub">{{ sub }}</span>
   </component>
 </template>
 
