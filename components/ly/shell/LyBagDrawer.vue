@@ -23,6 +23,7 @@
             <router-link :to="productTo(it)" aria-hidden="true" class="th" tabindex="-1" @click="close"><img :src="image(it)" alt="" loading="lazy" /></router-link>
             <div class="dw-tx">
               <router-link :to="productTo(it)" class="dw-n" @click="close">{{ it.product?.title }}</router-link>
+              <small v-if="serviceOf(it)" class="li-dw-s"><bdi>{{ serviceOf(it) }}</bdi><template v-if="visitOf(it)"> · {{ visitOf(it) }}</template></small>
               <small
                 ><span class="money">{{ amount(it.price, it) }}</span> {{ t("ly.card.perLow", "per {unit}", { unit: unitOf(it.product) }) }}<template v-if="it.dis > 0">
                   · <s class="money">{{ amount(it.price + it.dis, it) }}</s></template
@@ -59,7 +60,7 @@
           <p v-if="sum.save > 0">
             <span>{{ saveLabel }}</span><span class="money">−{{ money(sum.save, sum.currency) }}</span>
           </p>
-          <p>
+          <p v-if="physical">
             <template v-if="freeWay"
               ><span>{{ t("ly.bag.deliveryOf", "Delivery · {way}", { way: freeWay }) }}</span><span>{{ t("ly.bag.free", "Free") }}</span></template
             >
@@ -164,6 +165,7 @@ export default {
     },
     /* Three best sellers, one per collection not already in the bag. */
     often() {
+      if (this.lines.length && !this.physical) return [];
       const inBag = new Set(this.lines.map((it) => it.product_id));
       const cats = new Set(this.lines.map((it) => it.product?.category_id));
       const picks = [];
@@ -178,8 +180,12 @@ export default {
       for (const p of all) if (picks.length < 3 && !inBag.has(p.id) && !picks.includes(p)) picks.push(p);
       return picks;
     },
+    /* a cart of services has no delivery line (nothing is delivered) */
+    physical() {
+      return (this.basket?.type || "PHYSICAL") === "PHYSICAL";
+    },
     bagTo() {
-      return { name: window.$storefront.routes.BASKET_PAGE, params: { type: "PHYSICAL" } };
+      return { name: window.$storefront.routes.BASKET_PAGE, params: { type: this.basket?.type || "PHYSICAL" } };
     },
     checkoutTo() {
       return { ...this.bagTo, query: { step: "checkout" } };
@@ -217,6 +223,19 @@ export default {
     },
     amount(n, it) {
       return money(n, it.currency || this.sum.currency);
+    },
+    /* a service line: the service chosen (the option's word) and the visit's day as the cart holds it */
+    serviceOf(it) {
+      const v = it.variant || (it.product?.product_variants || []).find((x) => x.id === it.variant_id);
+      return it.product?.type === "SERVICE" && v ? String(v.type || v.style || v.pack || "").trim() : "";
+    },
+    visitOf(it) {
+      const d = it.preferences?.dates?.[0];
+      if (!d) return "";
+      const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const date = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(d);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat(document.documentElement.lang || "en", { weekday: "short", month: "short", day: "numeric" }).format(date);
     },
     image(it) {
       return lineImage(it.product || {}, true);

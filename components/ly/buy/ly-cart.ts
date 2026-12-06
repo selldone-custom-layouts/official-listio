@@ -238,12 +238,14 @@ export default {
       const details = miss.some((k: string) => ["signin", "email", "phone"].includes(k)) ? "cur" : "done";
       const delivery = miss.some((k: string) => ["address", "billing"].includes(k)) ? (details === "done" ? "cur" : "todo") : details === "done" ? "done" : "todo";
       const payment = details === "done" && delivery === "done" ? "cur" : "todo";
-      return [
+      const steps = [
         { key: "bag", label: t("bakini.n.co.stepBag", "Bag"), state: "done", to: { query: {} } },
         { key: "details", label: t("bakini.n.co.stepDetails", "Details"), state: details, anchor: "co-details" },
         { key: "delivery", label: t("bakini.n.co.stepDelivery", "Delivery"), state: delivery, anchor: "co-delivery" },
         { key: "payment", label: t("bakini.n.co.stepPayment", "Payment"), state: payment, anchor: "co-pay" },
       ];
+      /* a cart of services has no delivery step (nothing is delivered) */
+      return !this.has_delivery || this.isService ? steps.filter((x) => x.key !== "delivery") : steps;
     },
     /* Every way to pay is cash on delivery (Bakio): the button says so. */
     nx_cod_only(this: any): boolean {
@@ -353,6 +355,19 @@ export default {
       return catImage(c, 128);
     },
     openLayer,
+    /* Listio: a service line's chosen service (the option's word) and the visit's day as the cart holds it */
+    liService(it: any): string {
+      const v = it.variant || (it.product?.product_variants || []).find((x: any) => x.id === it.variant_id);
+      return it.product?.type === "SERVICE" && v ? String(v.type || v.style || v.pack || "").trim() : "";
+    },
+    liVisit(it: any): string {
+      const d = it.preferences?.dates?.[0];
+      if (!d) return "";
+      const parts = String(d).slice(0, 10).split("-").map(Number);
+      const date = parts.length === 3 && parts.every((n) => Number.isFinite(n)) ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(d);
+      if (Number.isNaN(date.getTime())) return "";
+      return new Intl.DateTimeFormat(document.documentElement.lang || "en", { weekday: "short", month: "short", day: "numeric" }).format(date);
+    },
     /* The stock word of a line ("Only 2 left" / "In stock"). */
     dmLow(it: any): boolean {
       const q = Number(it.product?.quantity);

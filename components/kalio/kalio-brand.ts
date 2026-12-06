@@ -7,6 +7,7 @@
    The mark (the browser tab's icon, the avatar on order messages and the compare page's share card) is drawn
    from the same title: its first letter, a capital in the skin's display face, light on the brand family's dark
    (LyMark.vue; colours and face from skins/<name>/skin.json). It is an inline SVG, so no image file is needed. */
+import { LI_SELLDONE_EN } from "../ly/li/li-words";
 import { SKIN } from "../ly/skin.gen";
 import { basketize } from "../ly/ly-words";
 
@@ -106,5 +107,7 @@ export function bagWords(): void {
       count_down: { days: "days", hours: "hrs", minutes: "min", seconds: "sec" },
     },
   }));
+  /* Listio: Selldone's booking widget in English (its storefront pack has no service_design.refined.*) */
+  i18n.mergeLocaleMessage(locale, LI_SELLDONE_EN);
   wordsMerged = true;
 }

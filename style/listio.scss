@@ -1586,3 +1586,158 @@ html .ly-pd .sec-s.more {
     min-width: 84px;
   }
 }
+
+/* Selldone's booking form in the booking box: its own title and help in the box's type, the visit's hours as two
+   quiet tiles, the two date fields in one bordered row; the calendar-language flag is not needed (one language) */
+html .ly .li-book-form .pt-2 {
+  padding-top: 0 !important;
+}
+html .ly .li-book-form p.font-weight-bold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px !important;
+  font: 600 13px/1.3 var(--ly-sans);
+  color: var(--ly-muted);
+}
+html .ly .li-book-form p.font-weight-bold .v-icon {
+  display: none;
+}
+html .ly .li-book-form .text-subtitle-2.mb-1 {
+  margin: 0 0 10px !important;
+  font: 400 14px/1.5 var(--ly-sans) !important;
+  letter-spacing: 0 !important;
+  color: var(--ly-muted);
+}
+html .ly .li-book-form .border-between {
+  gap: 8px;
+  margin: 0 0 10px !important;
+}
+html .ly .li-book-form .border-between > .p-2:has(.fi) {
+  display: none;
+}
+html .ly .li-book-form .border-between > .flex-grow-1 {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 12px !important;
+  border: 0 !important;
+  border-radius: var(--ly-r-in);
+  background: var(--ly-band);
+  text-align: start;
+  font-size: 15px;
+  color: var(--ly-ink);
+}
+html .ly .li-book-form .border-between .text-subtitle-2 {
+  font: 600 12px/1.3 var(--ly-sans) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--ly-muted) !important;
+}
+html .ly .li-book-form .v-sheet {
+  padding: 0 !important;
+  border-radius: var(--ly-r-in) !important;
+  background: var(--ly-field);
+  box-shadow: inset 0 0 0 1px var(--ly-field-line);
+}
+html .ly .li-book-form .v-sheet > .mx-3 {
+  margin: 8px 0 !important;
+  border-color: var(--ly-line) !important;
+}
+html .ly .li-book-form .v-sheet .v-field {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ly-ink);
+  --v-field-padding-start: 12px;
+  --v-field-padding-end: 8px;
+}
+html .ly .li-book-form .v-sheet .v-field-label {
+  font-size: 13px;
+  color: var(--ly-muted);
+  opacity: 1;
+}
+html .ly .li-book-form .v-sheet .v-field__input {
+  font-size: 15px;
+  cursor: pointer;
+}
+html .ly .li-book-form .v-sheet .v-field__append-inner .v-icon {
+  font-size: 18px;
+  color: var(--ly-act-text);
+  opacity: 1;
+}
+/* Selldone's buy button fills the box */
+html .ly .li-book-acts .widget-buttons {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html .ly .li-book-acts .ly-sd-buy {
+  margin-top: 0 !important;
+}
+html .ly .li-book-acts .s--shop-buy-button {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 52px;
+  margin: 0 !important;
+  border-radius: var(--ly-r-in) !important;
+  font: 600 16px/1 var(--ly-sans) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+}
+/* the two date fields one under the other, so the whole date reads */
+html .ly .li-book-form .v-sheet {
+  flex-direction: column;
+}
+html .ly .li-book-form .v-sheet > .mx-3 {
+  margin: 0 12px !important;
+  border-width: 1px 0 0 !important;
+}
+
+/* ───────── every page's title band: sensible type, no line art ───────── */
+html .ly .pt .art {
+  display: none;
+}
+html .ly .pt {
+  padding-block: clamp(24px, 3.4vw, 40px);
+}
+html .ly .pt.slim {
+  padding-block: 16px;
+}
+html .ly .pt .pt-h,
+html .ly .pt.compact .pt-h {
+  font: 700 clamp(26px, 3.8vw, 38px) / 1.1 var(--ly-serif);
+  letter-spacing: -0.03em;
+}
+html .ly .pt .pt-l {
+  font-size: 15px;
+  line-height: 1.55;
+}
+html .ly .crumbs ol {
+  font: 400 14px/1.5 var(--ly-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html .ly .sec-hd .h2,
+html .ly .h2 {
+  font-size: clamp(22px, 3vw, 32px);
+}
+/* the checkout's step pills and section heads in the same quiet type */
+html .ly .steps .st,
+html .ly .steps a,
+html .ly .steps span {
+  letter-spacing: 0;
+  text-transform: none;
+}
+html .ly .co-h {
+  font: 700 clamp(19px, 2.2vw, 22px) / 1.25 var(--ly-serif);
+  letter-spacing: -0.02em;
+}
+html .ly .qlink {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 14px;
+}
+.ly .li-dw-s,
+.ly .li-cr-s {
+  display: block;
+  color: var(--ly-ink);
+}

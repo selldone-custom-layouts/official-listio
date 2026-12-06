@@ -84,8 +84,9 @@
                   <span v-if="nx_cat(it)" class="pc-c"><bdi>{{ nx_cat(it) }}</bdi></span>
                   <router-link :to="productTo({ id: it.product_id })" class="cr-n">{{ it.product?.title }}</router-link>
                   <span class="cr-u"
-                    >{{ t("ly.co.perUnit", "{price} per {unit}", { price: nx_money(it.price), unit: nx_unit(it) }) }} · <span :class="{ low: dmLow(it) }">{{ dmStock(it) }}</span></span
+                    >{{ t("ly.co.perUnit", "{price} per {unit}", { price: nx_money(it.price), unit: nx_unit(it) }) }}<template v-if="it.product?.type !== 'SERVICE'"> · <span :class="{ low: dmLow(it) }">{{ dmStock(it) }}</span></template></span
                   >
+                  <span v-if="liService(it)" class="cr-u li-cr-s"><bdi>{{ liService(it) }}</bdi><template v-if="liVisit(it)"> · {{ t("li.co.visit", "Visit: {date}", { date: liVisit(it) }) }}</template></span>
                 </div>
                 <div class="cr-q"><ly-line-qb :item="it" /></div>
                 <p class="cr-lt">
@@ -157,7 +158,7 @@
         </div>
       </section>
 
-      <section v-if="pr_often.length" aria-labelledby="oa-h" class="sec-s oa">
+      <section v-if="pr_often.length && !isService" aria-labelledby="oa-h" class="sec-s oa">
         <div class="wrap">
           <header class="sec-hd sm">
             <p class="eyebrow">{{ t("ly.co.oftenEyebrow", "From other collections") }}</p>
@@ -321,8 +322,8 @@
                 <div :aria-label="t('ly.co.billingAria', 'Billing address')" class="bills" role="radiogroup">
                   <label class="bill"
                     ><input :checked="!nx_billing_custom" class="rdo" name="ly-bill" type="radio" value="same" @change="nx_set_billing(false)" /><span
-                      ><b>{{ t("ly.co.same", "Same as delivery") }}</b
-                      ><small>{{ nx_is_pickup ? t("ly.co.sameReceiver", "Use the receiver details") : t("ly.co.sameAddress", "Use the delivery address on the receipt") }}</small></span
+                      ><b>{{ !has_delivery || isService ? t("li.co.noBill", "No billing address") : t("ly.co.same", "Same as delivery") }}</b
+                      ><small>{{ !has_delivery || isService ? t("li.co.noBillP", "The receipt carries your contact details") : nx_is_pickup ? t("ly.co.sameReceiver", "Use the receiver details") : t("ly.co.sameAddress", "Use the delivery address on the receipt") }}</small></span
                     ></label
                   >
                   <label class="bill"

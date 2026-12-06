@@ -85,7 +85,6 @@
       <aside id="book" :aria-label="t('li.pd.bookAria', 'Book this pro')" class="li-box li-pd-book pd-buy">
         <div class="li-book-hd">
           <h2 class="li-pd-t">{{ isBooking ? t("li.pd.reserve", "Reserve a date") : t("li.pd.order", "Book this service") }}</h2>
-          <p v-if="isBooking" class="li-book-sub">{{ t("li.pd.reserveSub", "Choose the day of the visit on the calendar.") }}</p>
         </div>
 
         <div v-if="currentLabel" class="li-book-sel">
@@ -332,6 +331,19 @@ export default {
   },
 
   watch: {
+    /* Selldone books a date range and refuses an end that is not after the start ("Choose an end date after the
+       start"): a visit is one day, so once the day is chosen the end is set to the day after (it can be moved). */
+    preferences: {
+      deep: true,
+      handler(p) {
+        if (!this.isBooking || !p || !Array.isArray(p.dates) || !p.dates[0]) return;
+        const a = new Date(p.dates[0]).getTime();
+        const b = p.dates[1] ? new Date(p.dates[1]).getTime() : 0;
+        if (!Number.isFinite(a) || b > a) return;
+        const next = new Date(a + 86400000);
+        p.dates[1] = typeof p.dates[0] === "string" ? next.toISOString() : next;
+      },
+    },
     "$product.id"() {
       this.at = 0;
     },
