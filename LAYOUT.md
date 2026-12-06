@@ -89,3 +89,10 @@ UTC the saved day is one earlier (Selldone's widget; correct in US time zones).
 
 | Version | Date | Layout | Deploy | What |
 | --- | --- | --- | --- | --- |
+
+## 1.0.1 release candidate (6 Dec 2026, not uploaded)
+
+Built with `NO_UPLOAD=1 bash scripts/release.sh 1.0.1 desk`: 282 files, `PROD-CHECK OK`, `zip matches dist`,
+`NO_UPLOAD: stopping before the upload` (log: `release-1.0.1-rc.log`; `dist.zip` is this build). Fast checks on dev
+(1440, 1024, 820, 390; light, dark, every palette): contrast 0, card-edge 0, shape 0 edges; the shape tool's
+"quick view" state finds no button on the listing (the pro cards have Profile and Book, no quick view).
