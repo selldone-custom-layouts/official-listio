@@ -1741,3 +1741,21 @@ html .ly .qlink {
   display: block;
   color: var(--ly-ink);
 }
+
+/* phone and tablet: the booking box comes right after the services, before the long details */
+@media (max-width: 979px) {
+  .ly .li-pd-in {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .ly .li-pd-main {
+    display: contents;
+  }
+  .ly .li-pd-main > .pd-tabs {
+    order: 5;
+  }
+  html .ly .li-pd-book {
+    order: 4;
+  }
+}
