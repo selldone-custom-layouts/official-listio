@@ -24,13 +24,13 @@ export const LI_SELLDONE_EN = {
       previous_month: "Previous month",
       next_month: "Next month",
       blocked_range: "This range includes dates that are not available. Choose another range.",
-      request_date: "Preferred date",
-      request_time: "Preferred time",
+      request_date: "Day of the visit",
+      request_time: "Hour of the visit",
       request_timezone: "Times in {timezone}",
-      request_help: "Choose a preferred time. The professional confirms the appointment.",
+      request_help: "Choose the hour you prefer. Your pro confirms the visit.",
       request_no_times: "No hours are open on this day.",
-      request_summary: "Requested appointment",
-      request_clear: "Clear request",
+      request_summary: "Your visit",
+      request_clear: "Clear",
       week_days: "Weekdays",
       selected_hours: "{count} selected hours",
       all_hours: "Select all hours",
@@ -43,6 +43,10 @@ export const LI_SELLDONE_EN = {
   },
   global: {
     service: {
+      appointment: {
+        title: "Visit time",
+        message: "Pick a day, then one of the open hours.",
+      },
       booking: {
         title: "Visit dates",
         message: "Choose the day of the visit. The end date is set to the day after; move it for a longer job.",

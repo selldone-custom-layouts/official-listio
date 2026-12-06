@@ -84,7 +84,7 @@
       <!-- reserve: the chosen service, the calendar, the price, the button -->
       <aside id="book" :aria-label="t('li.pd.bookAria', 'Book this pro')" class="li-box li-pd-book pd-buy">
         <div class="li-book-hd">
-          <h2 class="li-pd-t">{{ isBooking ? t("li.pd.reserve", "Reserve a date") : t("li.pd.order", "Book this service") }}</h2>
+          <h2 class="li-pd-t">{{ isBooking ? t("li.pd.reserve", "Reserve a date") : isAppointment ? t("li.pd.pickTime", "Choose a day and time") : t("li.pd.order", "Book this service") }}</h2>
         </div>
 
         <div v-if="currentLabel" class="li-book-sel">
@@ -130,6 +130,8 @@
 
         <p v-if="stock <= 0" class="pd-stock out"><span aria-hidden="true" class="dot"></span>{{ t("li.pd.unavailable", "Not available to book right now") }}</p>
         <p v-else-if="!isService && stock <= 5" class="pd-stock low"><span aria-hidden="true" class="dot"></span>{{ t("ly.card.onlyLeftCap", "Only {n} left", { n: stock }) }}</p>
+
+        <p v-if="liNeedTime && isAppointment && !liHasTime" class="pd-stock out" role="alert"><span aria-hidden="true" class="dot"></span>{{ t("li.pd.needTime", "Choose a day and an hour for the visit first") }}</p>
 
         <div id="pd-acts" ref="add" class="pd-acts li-book-acts">
           <div class="pd-add">
@@ -199,7 +201,7 @@ export default {
   emits: ["reviews"],
 
   data() {
-    return { at: 0, barOn: false, ly };
+    return { at: 0, barOn: false, ly, liNeedTime: false };
   },
 
   computed: {
@@ -247,6 +249,14 @@ export default {
     /* ── Listio: the pro's page ── */
     isBooking() {
       return this.isService && this.$product?.outputs?.type === "BOOKING";
+    },
+    /* Selldone's appointment request: a day and an hour in the pro's timezone */
+    isAppointment() {
+      const o = this.$product?.outputs;
+      return this.isService && ["APPOINTMENT", "DEMAND"].includes(o?.type) && !!o?.timezone;
+    },
+    liHasTime() {
+      return !!this.preferences?.appointment?.date;
     },
     rated() {
       return Number(this.$product.rate_count) > 0;
@@ -353,7 +363,17 @@ export default {
   mounted() {
     /* the calendar changes the dates inside its own object (in the release build the watcher above does not see
        it), so they are also set right after any click and, in the capture phase, before Add to cart reads them */
-    this.liOnClick = () => {
+    this.liOnClick = (e) => {
+      /* an appointment needs its hour before it goes to the cart */
+      if (this.isAppointment && !this.corresponding_basket_item && e?.target?.closest?.("#pd-acts .ly-sd-buy")) {
+        const own = this.liForm()?.getPreferences?.();
+        if (!own?.appointment?.date) {
+          e.stopPropagation();
+          e.preventDefault();
+          this.liNeedTime = true;
+          return;
+        }
+      }
       this.liFixDates();
       setTimeout(() => this.liFixDates(), 0);
       setTimeout(() => this.liFixDates(), 400);

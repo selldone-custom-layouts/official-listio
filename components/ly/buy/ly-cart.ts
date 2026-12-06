@@ -364,6 +364,12 @@ export default {
       return it.product?.type === "SERVICE" && v ? String(v.type || v.style || v.pack || "").trim() : "";
     },
     liVisit(it: any): string {
+      const ap = it.preferences?.appointment;
+      if (ap?.date && Number.isInteger(ap.hour)) {
+        const [y, mo, da] = String(ap.date).split("-").map(Number);
+        const day = new Intl.DateTimeFormat(document.documentElement.lang || "en", { weekday: "short", month: "short", day: "numeric" }).format(new Date(y, mo - 1, da));
+        return day + " · " + String(ap.hour % 24).padStart(2, "0") + ":00";
+      }
       const d = it.preferences?.dates?.[0];
       if (!d) return "";
       const parts = String(d).slice(0, 10).split("-").map(Number);
