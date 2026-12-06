@@ -335,23 +335,8 @@ export default {
        start"): a visit is one day, so once the day is chosen the end is set to the day after (it can be moved). */
     preferences: {
       deep: true,
-      handler(p) {
-        if (!this.isBooking || !p || !Array.isArray(p.dates) || !p.dates[0]) return;
-        /* Selldone's calendar gives local midnight and the cart keeps the UTC day of it, so east of UTC the visit was
-           saved one day early (9 Dec chosen, 8 Dec booked). Local noon is the same calendar day in UTC everywhere. */
-        for (let i = 0; i < p.dates.length; i++) {
-          const v = p.dates[i];
-          if (!v || (typeof v === "string" && !v.includes("T"))) continue;
-          const d = new Date(v);
-          if (Number.isNaN(d.getTime()) || (d.getHours() === 12 && !d.getMinutes())) continue;
-          const n = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
-          p.dates[i] = typeof v === "string" ? n.toISOString() : n;
-        }
-        const a = new Date(p.dates[0]).getTime();
-        const b = p.dates[1] ? new Date(p.dates[1]).getTime() : 0;
-        if (!Number.isFinite(a) || b > a) return;
-        const next = new Date(a + 86400000);
-        p.dates[1] = typeof p.dates[0] === "string" ? next.toISOString() : next;
+      handler() {
+        this.liFixDates();
       },
     },
     "$product.id"() {
@@ -366,6 +351,14 @@ export default {
   },
 
   mounted() {
+    /* the calendar changes the dates inside its own object (in the release build the watcher above does not see
+       it), so they are also set right after any click and, in the capture phase, before Add to cart reads them */
+    this.liOnClick = () => {
+      this.liFixDates();
+      setTimeout(() => this.liFixDates(), 0);
+      setTimeout(() => this.liFixDates(), 400);
+    };
+    document.addEventListener("click", this.liOnClick, true);
     this.unfit = fitOnResize(() => fitInCircle(this.$refs.off));
     document.documentElement.classList.add("ly-buybar");
     this.$nextTick(() => fitInCircle(this.$refs.off));
@@ -385,12 +378,33 @@ export default {
   },
 
   beforeUnmount() {
+    document.removeEventListener("click", this.liOnClick, true);
     this.unfit?.();
     document.documentElement.classList.remove("ly-buybar");
     this.io?.disconnect();
   },
 
   methods: {
+    /* Selldone books a date range and refuses an end that is not after the start: a visit is one day, so the end is
+       set to the day after (it can be moved). Selldone's calendar gives local midnight and the cart keeps the UTC day
+       of it, so east of UTC the visit was saved one day early: local noon is the same calendar day in UTC. */
+    liFixDates() {
+      const p = this.preferences;
+      if (!this.isBooking || !p || !Array.isArray(p.dates) || !p.dates[0]) return;
+      for (let i = 0; i < p.dates.length; i++) {
+        const v = p.dates[i];
+        if (!v || (typeof v === "string" && !v.includes("T"))) continue;
+        const d = new Date(v);
+        if (Number.isNaN(d.getTime()) || (d.getHours() === 12 && !d.getMinutes())) continue;
+        const n = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+        p.dates[i] = typeof v === "string" ? n.toISOString() : n;
+      }
+      const a = new Date(p.dates[0]).getTime();
+      const b = p.dates[1] ? new Date(p.dates[1]).getTime() : 0;
+      if (!Number.isFinite(a) || b > a) return;
+      const next = new Date(a + 86400000);
+      p.dates[1] = typeof p.dates[0] === "string" ? next.toISOString() : next;
+    },
     t,
     money,
     catTo,
