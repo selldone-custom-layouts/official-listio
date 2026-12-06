@@ -1759,3 +1759,27 @@ html .ly .qlink {
     order: 4;
   }
 }
+
+/* shape: the photo wrappers have no ground of their own (their card clips them); the pill stays down to the phone menu */
+.ly .li-cat-ph,
+.ly .li-person-ph,
+.ly .li-spot-ph {
+  background: transparent;
+}
+@media (max-width: 1120px) and (min-width: 980px) {
+  html .ly .hdr .li-rg {
+    display: inline-flex;
+  }
+  html .ly .hdr .order {
+    display: none;
+  }
+  html .ly .hdr .nav > ul {
+    gap: 0 14px;
+  }
+}
+/* three compact cards never fall 2 + 1 */
+@media (max-width: 1020px) {
+  .ly .li-week-g {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
