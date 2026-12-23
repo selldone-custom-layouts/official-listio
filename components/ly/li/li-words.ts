@@ -27,7 +27,7 @@ export const LI_SELLDONE_EN = {
       request_date: "Day of the visit",
       request_time: "Hour of the visit",
       request_timezone: "Times in {timezone}",
-      request_help: "Choose the hour you prefer. Your pro confirms the visit.",
+      request_help: "Greyed-out hours are already booked.",
       request_no_times: "No hours are open on this day.",
       request_summary: "Your visit",
       request_clear: "Clear",
@@ -42,6 +42,16 @@ export const LI_SELLDONE_EN = {
     },
   },
   global: {
+    /* a visit has no parcel: the order's steps and its address in booking words */
+    basket_delivery_state: {
+      step_1: "Request sent",
+      step_2: "Confirmed",
+      step_3: "In progress",
+      step_5: "Done",
+    },
+    commons: {
+      shipping_address: "Service address",
+    },
     service: {
       appointment: {
         title: "Visit time",

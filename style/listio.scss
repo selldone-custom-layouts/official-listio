@@ -1783,3 +1783,143 @@ html .ly .qlink {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ───────── services with counted hours (Selldone's capacity): full hours, how a visit is confirmed, estimates ───────── */
+/* a tall booking box (a chosen hour adds lines) scrolls inside itself, so Add to cart stays reachable */
+@media (min-width: 992px) {
+  html .ly .li-pd-book {
+    max-height: calc(100dvh - var(--ly-hdr-h) - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+html .ly .s-product-service-form__hours .li-full {
+  opacity: 0.45;
+  text-decoration: line-through;
+  cursor: not-allowed;
+  background: color-mix(in srgb, var(--ly-ink) 6%, transparent);
+}
+html .ly .s-product-service-form__request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.ly .li-book-how,
+.ly .li-book-est {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 0;
+  font: 400 14px/1.45 var(--ly-sans);
+  color: var(--ly-muted);
+}
+.ly .li-book-how .i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--ly-act);
+}
+
+/* the visit card of an order */
+.ly .li-od {
+  padding: 22px;
+  text-align: start;
+}
+.ly .li-od-t {
+  margin: 0 0 14px;
+  font: 600 20px/1.3 var(--ly-display, var(--ly-sans));
+}
+.ly .li-od-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ly .li-od-line {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.ly .li-od-ph {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ly-ink) 6%, transparent);
+}
+.ly .li-od-ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ly .li-od-tx {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  font: 400 14px/1.45 var(--ly-sans);
+}
+.ly .li-od-n {
+  font: 600 16px/1.3 var(--ly-sans);
+}
+.ly .li-od-s,
+.ly .li-od-note {
+  color: var(--ly-muted);
+}
+.ly .li-od-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ly .li-od-when .i {
+  width: 16px;
+  height: 16px;
+}
+.ly .li-od-when.-off b {
+  text-decoration: line-through;
+}
+.ly .li-rs {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 600 13px/1.3 var(--ly-sans);
+  background: color-mix(in srgb, var(--ly-ink) 8%, transparent);
+}
+.ly .li-rs.-ok {
+  background: color-mix(in srgb, #1a8f4c 16%, transparent);
+  color: color-mix(in srgb, #1a8f4c 80%, var(--ly-ink));
+}
+.ly .li-rs.-wait,
+.ly .li-rs.-busy {
+  background: color-mix(in srgb, #c98a00 18%, transparent);
+  color: color-mix(in srgb, #8a5a00 80%, var(--ly-ink));
+}
+.ly .li-rs.-off {
+  background: color-mix(in srgb, #c0392b 14%, transparent);
+  color: color-mix(in srgb, #c0392b 80%, var(--ly-ink));
+}
+.ly .li-od-price {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ly-act) 8%, transparent);
+  font: 400 14px/1.45 var(--ly-sans);
+}
+.ly .li-od-price .i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+html .ly .li-pd-book {
+  scrollbar-width: thin;
+}

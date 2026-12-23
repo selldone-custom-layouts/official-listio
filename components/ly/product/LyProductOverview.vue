@@ -103,6 +103,7 @@
 
         <div class="ly-sd-more li-book-form">
           <s-product-section-service ref="liSvc" v-model:preferences="preferences"></s-product-section-service>
+          <p v-if="isAppointment && liApprovalLine" class="li-book-how"><ly-icon :name="liApproval === 'automatic' ? 'check' : 'clock'" />{{ liApprovalLine }}</p>
           <s-product-section-valuation
             v-if="preferences && preferences.valuation"
             :correspondingBasketItem="corresponding_basket_item"
@@ -119,11 +120,12 @@
         </div>
 
         <div v-if="!isSubscription" class="li-book-sum">
-          <div v-if="currentLabel" class="li-book-row"><span><bdi>{{ currentLabel }}</bdi></span><span class="money">{{ money(pv.now) }}</span></div>
+          <div v-if="currentLabel" class="li-book-row"><span><bdi>{{ currentLabel }}</bdi></span><span class="money">{{ liEstimate ? t("li.pd.from", "from") + " " : "" }}{{ money(pv.now) }}</span></div>
           <div class="li-book-row -total">
-            <span>{{ t("ly.card.per", "Per {unit}", { unit }) }}</span>
+            <span>{{ liEstimate ? t("li.pd.startPrice", "Starting price") : t("ly.card.per", "Per {unit}", { unit }) }}</span>
             <span class="pd-price"><s v-if="pv.was" class="was money">{{ money(pv.was) }}</s><span class="now money">{{ money(pv.now) }}</span></span>
           </div>
+          <p v-if="liEstimate" class="li-book-est">{{ t("li.pd.estimateNote", "Nothing to pay now. Your pro reviews the job, sets the final price and sends the bill to your booking page.") }}</p>
           <p v-if="dealEndsAt" class="pd-stock ly-pd-deal"><ly-icon name="clock" />{{ t("ly.pd.dealEnds", "Deal ends in") }}{{ " " }}<bakini-deal-clock :end="dealEndsAt" mode="bare" /></p>
         </div>
         <s-product-section-tax></s-product-section-tax>
@@ -151,7 +153,7 @@
           </div>
         </div>
 
-        <p v-if="payLine" class="li-book-note"><ly-icon name="cash" />{{ payLine }}</p>
+        <p v-if="payLine && !liEstimate" class="li-book-note"><ly-icon name="cash" />{{ payLine }}</p>
         <p v-if="vendorName && vendorName !== $product.title" class="li-book-note"><ly-icon name="user" />{{ t("li.pd.soldBy", "Provided by {name}", { name: vendorName }) }}</p>
       </aside>
     </div>
@@ -201,7 +203,7 @@ export default {
   emits: ["reviews"],
 
   data() {
-    return { at: 0, barOn: false, ly, liNeedTime: false };
+    return { at: 0, barOn: false, ly, liNeedTime: false, liCap: null, liCapAsked: null };
   },
 
   computed: {
@@ -254,6 +256,22 @@ export default {
     isAppointment() {
       const o = this.$product?.outputs;
       return this.isService && ["APPOINTMENT", "DEMAND"].includes(o?.type) && !!o?.timezone;
+    },
+    /* Selldone counts the places of each hour when the service tracks capacity, and confirms a reservation
+       automatically or after the seller's review (outputs.capacity) */
+    liApproval() {
+      const c = this.$product?.outputs?.capacity;
+      if (!c || typeof c !== "object" || c.hourly == null) return "";
+      return c.approval === "manual" ? "manual" : c.approval === "automatic" ? "automatic" : "";
+    },
+    liApprovalLine() {
+      if (this.liApproval === "automatic") return t("li.pd.autoLine", "This hour is reserved for you as soon as you book.");
+      if (this.liApproval === "manual") return t("li.pd.manualLine", "Your pro reviews the request and confirms the hour.");
+      return "";
+    },
+    /* Agreement or Estimation pricing: the shown price is where it starts; the pro sets the final one on the order */
+    liEstimate() {
+      return this.isService && ["ESTIMATION", "AGREEMENT"].includes(this.$product?.pricing);
     },
     liHasTime() {
       return !!this.preferences?.appointment?.date;
@@ -351,6 +369,7 @@ export default {
     },
     "$product.id"() {
       this.at = 0;
+      this.liLoadCap();
     },
     "current_variant.id"() {
       this.at = 0;
@@ -374,11 +393,18 @@ export default {
           return;
         }
       }
+      /* a full hour cannot be chosen */
+      if (e?.target?.closest?.(".s-product-service-form__hours .li-full")) {
+        e.stopPropagation();
+        e.preventDefault();
+        return;
+      }
       this.liFixDates();
-      setTimeout(() => this.liFixDates(), 0);
-      setTimeout(() => this.liFixDates(), 400);
+      setTimeout(() => (this.liFixDates(), this.liMarkFull()), 0);
+      setTimeout(() => (this.liFixDates(), this.liMarkFull()), 400);
     };
     document.addEventListener("click", this.liOnClick, true);
+    this.liLoadCap();
     this.unfit = fitOnResize(() => fitInCircle(this.$refs.off));
     document.documentElement.classList.add("ly-buybar");
     this.$nextTick(() => fitInCircle(this.$refs.off));
@@ -424,6 +450,62 @@ export default {
         return null;
       };
       return walk(this.$refs.liSvc?.$?.subTree);
+    },
+    /* The places left in each hour of one day ({ "2026-12-28:14": 0, … }; Selldone answers one date per call), kept
+       per day. Selldone's form offers every hour of the weekly plan and a full one is refused only when the order
+       is placed, so the Layout greys it out here. */
+    liLoadCap() {
+      this.liCap = {};
+      this.liCapAsked = {};
+      this.$nextTick(() => this.liMarkFull());
+      setTimeout(() => this.liMarkFull(), 600);
+    },
+    async liAskCap(date) {
+      if (!date || !this.isAppointment || !this.liApproval) return;
+      const id = this.$product.id;
+      const key = id + ":" + date;
+      this.liCapAsked = this.liCapAsked || {};
+      /* asked again after a minute, so an hour someone else took shows without a reload */
+      if (this.liCapAsked[key] && Date.now() - this.liCapAsked[key] < 60000) return;
+      this.liCapAsked[key] = Date.now();
+      try {
+        const shop = window.$storefront.name;
+        const url =
+          typeof window.XAPI.GET_PRODUCT_SERVICE_CAPACITY === "function"
+            ? window.XAPI.GET_PRODUCT_SERVICE_CAPACITY(shop, id)
+            : window.XAPI.selldone_xapi_url + "/shops/@" + shop + "/products/" + id + "/service-capacity";
+        const { data } = await window.axios.get(url, { params: { start: date, end: date } });
+        if (this.$product.id !== id || !data?.remaining || typeof data.remaining !== "object") return;
+        this.liCap = { ...(this.liCap || {}), ...data.remaining };
+        this.$nextTick(() => this.liMarkFull());
+      } catch (e) {
+        /* without the counts every offered hour stays open; Selldone still refuses a full one at checkout */
+        delete this.liCapAsked[key];
+      }
+    },
+    liMarkFull() {
+      const f = this.liForm();
+      const box = this.$el?.querySelector?.(".s-product-service-form__hours");
+      if (!f || !box) return;
+      const hours = f.appointmentHours || [];
+      const date = f.appointmentDate;
+      this.liAskCap(date);
+      const mine = f.preferences?.appointment;
+      box.querySelectorAll("button").forEach((b, i) => {
+        const h = hours[i];
+        const left = this.liCap ? this.liCap[date + ":" + String(h).padStart(2, "0")] : undefined;
+        const full = left === 0 && !(mine && mine.date === date && mine.hour === h && this.corresponding_basket_item);
+        b.classList.toggle("li-full", full);
+        if (full) {
+          b.setAttribute("aria-disabled", "true");
+          b.setAttribute("title", t("li.pd.hourTaken", "Booked"));
+          b.setAttribute("tabindex", "-1");
+        } else if (b.getAttribute("aria-disabled")) {
+          b.removeAttribute("aria-disabled");
+          b.removeAttribute("title");
+          b.removeAttribute("tabindex");
+        }
+      });
     },
     liFixDates() {
       /* in the release build this page ends with an empty preferences object of its own, not the form's (the

@@ -56,6 +56,9 @@
       <!-- ⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬ Status ⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬ -->
       <s-order-delivery-state v-if="basket" :basket="basket" />
 
+      <!-- Listio: the visit (pro, service, day and hour) and where its reservation stands -->
+      <li-order-visits v-if="basket" :basket="basket" class="my-3 mx-0 mx-md-3" />
+
       <!-- ⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬ Chat ⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬⬬ -->
 
       <kalio-order-chat :basket="basket" class="my-3 mx-0 mx-md-3" />
@@ -96,6 +99,7 @@
 </template>
 
 <script lang="ts">
+import LiOrderVisits from "../../../../../components/ly/li/LiOrderVisits.vue";
 import LyPayBand from "../../../../../components/ly/pay/LyPayBand.vue";
 import SShopBasketItemsList from "@selldone/components-vue/storefront/order/basket/SShopBasketItemsList.vue";
 import SOrderDeliveryState from "@selldone/components-vue/storefront/order/delivery-state/SOrderDeliveryState.vue";
@@ -110,6 +114,7 @@ import KalioOrderChat from "../../../../../components/kalio/order/KalioOrderChat
 export default {
   name: "StorefrontPageBasketOrderServiceDashboard",
   components: {
+    LiOrderVisits,
     LyPayBand,
     KalioOrderChat,
     SShopShareOrderButton,
