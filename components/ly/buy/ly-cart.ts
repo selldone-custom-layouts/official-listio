@@ -251,6 +251,26 @@ export default {
       return !this.has_delivery || this.isService ? steps.filter((x) => x.key !== "delivery") : steps;
     },
     /* Every way to pay is cash on delivery (Bakio): the button says so. */
+    liHasEstimate(this: any): boolean {
+      return (this.basket?.items || []).some((it: any) => this.liEstimate(it));
+    },
+    liAllEstimate(this: any): boolean {
+      const items = this.basket?.items || [];
+      return items.length > 0 && items.every((it: any) => this.liEstimate(it));
+    },
+    /* how the visits of this cart are confirmed (Selldone's capacity setting of each service) */
+    liApprovalNote(this: any): string {
+      const kinds = new Set(
+        (this.basket?.items || [])
+          .map((it: any) => it?.product?.outputs?.capacity)
+          .filter((c: any) => c && typeof c === "object" && c.hourly != null)
+          .map((c: any) => (c.approval === "manual" ? "manual" : "automatic")),
+      );
+      if (kinds.size > 1) return t("li.co.howMixed", "Some hours are reserved as soon as you book; for the others your pro confirms the request first.");
+      if (kinds.has("automatic")) return t("li.co.howAuto", "Your hour is reserved as soon as you book.");
+      if (kinds.has("manual")) return t("li.co.howManual", "Your hour is held while your pro reviews and confirms the request.");
+      return "";
+    },
     nx_cod_only(this: any): boolean {
       const ways = this.payment_ways;
       return !!ways && ways.length > 0 && ways.every((g: any) => g.cod);
@@ -362,6 +382,10 @@ export default {
     liService(it: any): string {
       const v = it.variant || (it.product?.product_variants || []).find((x: any) => x.id === it.variant_id);
       return it.product?.type === "SERVICE" && v ? String(v.type || v.style || v.pack || "").trim() : "";
+    },
+    /* Agreement or Estimation pricing: the line's price is where it starts; nothing is charged at checkout */
+    liEstimate(it: any): boolean {
+      return it?.product?.type === "SERVICE" && ["ESTIMATION", "AGREEMENT"].includes(it?.product?.pricing);
     },
     liVisit(it: any): string {
       const ap = it.preferences?.appointment;

@@ -203,7 +203,7 @@ export default {
   emits: ["reviews"],
 
   data() {
-    return { at: 0, barOn: false, ly, liNeedTime: false, liCap: null, liCapAsked: null };
+    return { at: 0, barOn: false, ly, liNeedTime: false, liCap: null, liCapAsked: null, liDayFor: null };
   },
 
   computed: {
@@ -459,31 +459,68 @@ export default {
       this.liCapAsked = {};
       this.$nextTick(() => this.liMarkFull());
       setTimeout(() => this.liMarkFull(), 600);
+      setTimeout(() => this.liFirstDay(), 300);
     },
-    async liAskCap(date) {
-      if (!date || !this.isAppointment || !this.liApproval) return;
+    /* Selldone's form opens on today (in the service's time zone) even when no hour is left today: move it to the
+       first of the next days that still has a free hour. Once per pro, and never after the customer chose. */
+    async liFirstDay() {
+      const id = this.$product?.id;
+      if (!this.isAppointment || this.liDayFor === id) return;
+      const f = this.liForm();
+      if (!f) return;
+      this.liDayFor = id;
+      if (f.preferences?.appointment || this.corresponding_basket_item) return;
+      const start = f.appointmentDate;
+      let date = start;
+      for (let i = 0; i < 21 && date; i++) {
+        if (this.$product?.id !== id || f.appointmentDate !== date || f.preferences?.appointment) return;
+        const hours = f.appointmentHours || [];
+        if (hours.length) {
+          if (!this.liApproval) break;
+          await this.liAskCap(date);
+          if (this.$product?.id !== id || f.appointmentDate !== date || f.preferences?.appointment) return;
+          const cap = this.liCap || {};
+          const known = hours.some((h) => cap[date + ":" + String(h).padStart(2, "0")] !== undefined);
+          if (!known || hours.some((h) => cap[date + ":" + String(h).padStart(2, "0")] !== 0)) break;
+        }
+        const d = new Date(date + "T12:00:00Z");
+        d.setUTCDate(d.getUTCDate() + 1);
+        date = d.toISOString().slice(0, 10);
+        f.appointmentDate = date;
+        await this.$nextTick();
+      }
+      if (!(f.appointmentHours || []).length && f.appointmentDate !== start) f.appointmentDate = start;
+      this.$nextTick(() => this.liMarkFull());
+    },
+    liAskCap(date) {
+      if (!date || !this.isAppointment || !this.liApproval) return Promise.resolve();
       const id = this.$product.id;
       const key = id + ":" + date;
       this.liCapAsked = this.liCapAsked || {};
-      /* asked again after a minute, so an hour someone else took shows without a reload */
-      if (this.liCapAsked[key] && Date.now() - this.liCapAsked[key] < 60000) return;
-      this.liCapAsked[key] = Date.now();
-      try {
-        const shop = window.$storefront.name;
-        const url =
-          typeof window.XAPI.GET_PRODUCT_SERVICE_CAPACITY === "function"
-            ? window.XAPI.GET_PRODUCT_SERVICE_CAPACITY(shop, id)
-            : window.XAPI.selldone_xapi_url + "/shops/@" + shop + "/products/" + id + "/service-capacity";
-        const { data } = await window.axios.get(url, { params: { start: date, end: date } });
-        if (this.$product.id !== id || !data?.remaining || typeof data.remaining !== "object") return;
-        this.liCap = { ...(this.liCap || {}), ...data.remaining };
-        this.$nextTick(() => this.liMarkFull());
-      } catch (e) {
-        /* without the counts every offered hour stays open; Selldone still refuses a full one at checkout */
-        delete this.liCapAsked[key];
-      }
+      /* one call per day, asked again after a minute so an hour someone else took shows without a reload */
+      const had = this.liCapAsked[key];
+      if (had && Date.now() - had.at < 60000) return had.job;
+      const shop = window.$storefront.name;
+      const url =
+        typeof window.XAPI.GET_PRODUCT_SERVICE_CAPACITY === "function"
+          ? window.XAPI.GET_PRODUCT_SERVICE_CAPACITY(shop, id)
+          : window.XAPI.selldone_xapi_url + "/shops/@" + shop + "/products/" + id + "/service-capacity";
+      const job = window.axios
+        .get(url, { params: { start: date, end: date } })
+        .then(({ data }) => {
+          if (this.$product.id !== id || !data?.remaining || typeof data.remaining !== "object") return;
+          this.liCap = { ...(this.liCap || {}), ...data.remaining };
+          this.$nextTick(() => this.liMarkFull());
+        })
+        .catch(() => {
+          /* without the counts every offered hour stays open; Selldone still refuses a full one at checkout */
+          delete this.liCapAsked[key];
+        });
+      this.liCapAsked[key] = { at: Date.now(), job };
+      return job;
     },
     liMarkFull() {
+      if (this.liDayFor !== this.$product?.id) this.liFirstDay();
       const f = this.liForm();
       const box = this.$el?.querySelector?.(".s-product-service-form__hours");
       if (!f || !box) return;

@@ -84,9 +84,10 @@
                   <span v-if="nx_cat(it)" class="pc-c"><bdi>{{ nx_cat(it) }}</bdi></span>
                   <router-link :to="productTo({ id: it.product_id })" class="cr-n">{{ it.product?.title }}</router-link>
                   <span class="cr-u"
-                    >{{ t("ly.co.perUnit", "{price} per {unit}", { price: nx_money(it.price), unit: nx_unit(it) }) }}<template v-if="it.product?.type !== 'SERVICE'"> · <span :class="{ low: dmLow(it) }">{{ dmStock(it) }}</span></template></span
+                    >{{ liEstimate(it) ? t("li.co.fromPerUnit", "from {price} per {unit}", { price: nx_money(it.price), unit: nx_unit(it) }) : t("ly.co.perUnit", "{price} per {unit}", { price: nx_money(it.price), unit: nx_unit(it) }) }}<template v-if="it.product?.type !== 'SERVICE'"> · <span :class="{ low: dmLow(it) }">{{ dmStock(it) }}</span></template></span
                   >
                   <span v-if="liService(it)" class="cr-u li-cr-s"><bdi>{{ liService(it) }}</bdi><template v-if="liVisit(it)"> · {{ t("li.co.visit", "Visit: {date}", { date: liVisit(it) }) }}</template></span>
+                  <span v-if="liEstimate(it)" class="cr-u li-cr-est">{{ t("li.co.estLine", "Starting price. Your pro sets the final price after reviewing the job.") }}</span>
                 </div>
                 <div class="cr-q"><ly-line-qb :item="it" /></div>
                 <p class="cr-lt">
@@ -146,12 +147,13 @@
                   <dd>{{ nx_rc.delivery < 0 && !nx_way_is_free ? t("ly.co.atCheckout", "Chosen at checkout") : nx_delivery_value }}</dd>
                 </div>
                 <div class="tot">
-                  <dt>{{ t("ly.co.total", "Total") }}</dt>
+                  <dt>{{ liHasEstimate ? t("li.co.estTotal", "Estimated total") : t("ly.co.total", "Total") }}</dt>
                   <dd class="money">{{ nx_money(nx_rc.total) }}</dd>
                 </div>
               </dl>
               <p v-else-if="!busy_bill" class="rc-note"><ly-icon name="info" />{{ t("ly.co.billError", "We could not work out the bill. Please reload the page.") }}</p>
               <button class="btn block" type="button" @click="nx_go_checkout">{{ t("ly.co.checkout", "Checkout") }}<ly-icon name="arrow" /></button>
+              <p v-if="liHasEstimate" class="rc-note"><ly-icon name="info" />{{ liAllEstimate ? t("li.co.estNote", "Nothing to pay now. Your pro reviews the job and sends the price to your booking page.") : t("li.co.estNoteMixed", "Services with a starting price are not charged now: your pro sends their price to your booking page.") }}</p>
               <p v-if="nx_cod_only" class="rc-note"><ly-icon name="cash" />{{ nx_is_pickup ? t("ly.co.codPickup", "Pay in cash when you collect it.") : t("ly.co.cod", "Pay in cash when the order arrives.") }}</p>
             </div>
           </aside>
@@ -444,7 +446,7 @@
                   <dd class="money">{{ nx_money(bill.tax) }}</dd>
                 </div>
                 <div class="tot">
-                  <dt>{{ t("ly.co.total", "Total") }}</dt>
+                  <dt>{{ liHasEstimate ? t("li.co.estTotal", "Estimated total") : t("ly.co.total", "Total") }}</dt>
                   <dd class="money">{{ nx_money(nx_rc.total) }}</dd>
                 </div>
               </dl>
@@ -469,7 +471,9 @@
               <button v-if="!nx_no_gateway" :disabled="busy_submit" class="btn block place" type="button" @click="nx_place">
                 <span v-if="busy_save || busy_bill || busy_submit" aria-hidden="true" class="spin"></span>{{ pr_place_label }}
               </button>
-              <p class="rc-note"><ly-icon name="lock" />{{ nx_cod_only ? t("ly.co.nothingOnline", "Nothing is charged online.") : t("ly.co.payNext", "You choose how to pay in the next step.") }}</p>
+              <p class="rc-note"><ly-icon name="lock" />{{ liAllEstimate ? t("li.co.estNote", "Nothing to pay now. Your pro reviews the job and sends the price to your booking page.") : nx_cod_only ? t("ly.co.nothingOnline", "Nothing is charged online.") : t("ly.co.payNext", "You choose how to pay in the next step.") }}</p>
+              <p v-if="liHasEstimate && !liAllEstimate" class="rc-note"><ly-icon name="info" />{{ t("li.co.estNoteMixed", "Services with a starting price are not charged now: your pro sends their price to your booking page.") }}</p>
+              <p v-if="liApprovalNote" class="rc-note"><ly-icon name="clock" />{{ liApprovalNote }}</p>
             </div>
           </aside>
         </div>
