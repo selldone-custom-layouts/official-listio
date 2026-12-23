@@ -26,3 +26,6 @@ yarn-error.log*
 # The generated dev config and the checks' inputs are part of the repo (scripts/skin-apply.mjs writes them)
 !.env
 !checks/checks.env
+
+# Release logs stay on disk (they hold local paths and the uploading account)
+/release-*.log
