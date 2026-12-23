@@ -3,7 +3,7 @@
   "deploy_path": "",
   "package": "listio-local-pros",
   "name": "Listio Local Pros",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "storefront": true,
   "backoffice": false,
   "description": "A clear, friendly Layout for a marketplace of local home-service professionals: plumbers, lawn care, appliance and toy repair, electricians, cleaners, handymen, painters, locksmiths and heating and cooling. Every professional is a service with a profile photo, the services offered as options with their prices, and a calendar to reserve a visit; each one is also a marketplace vendor. A white header with the wordmark, the service categories, search, the language and currency switcher, the account and the cart; Space Grotesk headlines over Inter. The home: a headline with the search and a photo of a pro at a customer's door, the service categories as photo cards, how booking works in three steps, the most booked professionals and a wide photo band of pros at work. Category pages list the professionals two to a row with filters; the profile page shows the photo, the services and prices, the booking calendar, the story and what is included; a cart and a checkout that never ask for a delivery way when the cart holds services. One colour family from the chosen hue (Blue by default; Green, Orange, Violet or Teal, or any colour), light with a dark mode, 16 px panels, 10 px inner boxes and pills. Live data only, honest empty states."
